@@ -12,7 +12,9 @@ A complete, end-to-end **SQL-driven Data Warehouse & Analytics Project**, coveri
 
 This project simulates a **real industry-grade data engineering + business analytics workflow**, starting from raw ERP & CRM datasets and delivering production-ready insights using SQL.
 
-![Tool](https://img.shields.io/badge/Tool-PostgreSQL-blue) ![Tool](https://img.shields.io/badge/Tool-Advanced_SQL-blueviolet) ![Process](https://img.shields.io/badge/Process-Data_Warehousing_|_ETL-orange) ![Process](https://img.shields.io/badge/Process-Star_Schema_|_Data_Modeling-yellow) ![Feature](https://img.shields.io/badge/Feature-EDA_|_Advanced_Analytics-lightgreen) ![Feature](https://img.shields.io/badge/Feature-Fact_|_Dimension_Tables-green) ![Domain](https://img.shields.io/badge/Domain-Retail_Analytics-red) ![Type](https://img.shields.io/badge/Type-End_to_End_Project-critical) ![Status](https://img.shields.io/badge/Status-Completed-success)
+![Tool](https://img.shields.io/badge/Tool-PostgreSQL-blue) ![Tool](https://img.shields.io/badge/Tool-Advanced_SQL-blueviolet) ![Process](https://img.shields.io/badge/Process-Data_Warehousing_|_ETL-orange) ![Process](https://img.shields.io/badge/Process-Star_Schema_|_Data_Modeling-yellow) ![Feature](https://img.shields.io/badge/Feature-EDA_|_Advanced_Analytics-lightgreen) ![Feature](https://img.shields.io/badge/Feature-Fact_|_Dimension_Tables-green) ![Domain](https://img.shields.io/badge/Domain-Retail_Analytics-red) ![Type](https://img.shields.io/badge/Type-End_to_End_Project-critical) ![Status](https://img.shields.io/badge/Status-Completed-success) [![Live Dashboard](https://img.shields.io/badge/Live-Dashboard-0b5d63)](https://shehrya670.github.io/Advance-SQL-Data-Warehouse-Analytics/dashboard/)
+
+### 📊 [View the live insights dashboard →](https://shehrya670.github.io/Advance-SQL-Data-Warehouse-Analytics/dashboard/)
 
 ---
 
@@ -29,7 +31,7 @@ This project builds a complete SQL Data Warehouse (Bronze → Silver → Gold) a
 | 🛡️ **Automated data-quality gate** | 24 registered checks (`dq` schema) with history; any *error*-severity failure **stops the pipeline** before bad data reaches the reports |
 | 📒 **ETL audit log** | Every table load records row count + duration in `etl.load_log` |
 | 🧮 **Advanced analytics pack** | RFM segmentation, cohort retention, market-basket analysis (support / confidence / lift), Pareto & ABC classification, churn risk based on each customer's own purchase rhythm |
-| 📊 **Insights dashboard** | [`dashboard/index.html`](dashboard/index.html): a self-contained interactive bulletin of the findings + pipeline health (works offline / on GitHub Pages) |
+| 📊 **Insights dashboard** | **[Live on GitHub Pages](https://shehrya670.github.io/Advance-SQL-Data-Warehouse-Analytics/dashboard/)** ([source](dashboard/index.html)): an interactive bulletin of the findings + pipeline health |
 | 🐞 **Bug fixes** | Silent ETL failures, broken customer report, wrong age groups, meaningless recency, corrupted CSV exports and more (see [Fixes](#-fixes-in-v2)) |
 
 ---
@@ -399,7 +401,9 @@ psql -U postgres -d DataWarehouseAnalytics -f "EDA + Advanced Data Analysis/scri
 ```
 
 ### Dashboard
-Open [`dashboard/index.html`](dashboard/index.html) in a browser (or enable GitHub Pages on the repo). The data is embedded, so no server is needed.
+**Live:** https://shehrya670.github.io/Advance-SQL-Data-Warehouse-Analytics/dashboard/
+
+Or open [`dashboard/index.html`](dashboard/index.html) locally in a browser. The data is embedded, so no server is needed.
 
 ---
 
