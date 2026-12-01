@@ -118,27 +118,27 @@ td{padding:7px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabu
   <section class="view" id="v-customers" hidden>
     <div class="kpis" id="kpisC"></div>
     <div class="g">
-      <div class="card s8"><h3>RFM segments: share of customers vs share of revenue</h3><p class="sub">All time · each customer scored 1–5 on recency, frequency and spend (13_rfm_segmentation.sql)</p>
+      <div class="card s8"><h3>RFM segments: share of customers vs share of revenue</h3><p class="sub">All time · each customer scored 1–5 on recency, frequency and spend</p>
         <div class="legend"><span><i class="sw" style="background:var(--acc2)"></i>Share of customers</span><span><i class="sw" style="background:var(--acc)"></i>Share of revenue</span></div>
         <div class="scroll"><table id="rfm"></table></div></div>
-      <div class="card s4"><h3>Churn risk</h3><p class="sub">Days since last order vs each customer's usual gap between orders (17_churn_risk_analysis.sql)</p><div class="rows" id="churn"></div>
+      <div class="card s4"><h3>Churn risk</h3><p class="sub">Days since last order vs each customer's usual gap between orders</p><div class="rows" id="churn"></div>
         <dl class="key"><dt>Active</dt><dd>within 1.5× their usual gap</dd><dt>Cooling Down</dt><dd>1.5–3× their usual gap</dd><dt>At Risk</dt><dd>more than 3× their usual gap</dd><dt>New - Watch</dt><dd>one order, in the last 180 days</dd><dt>Lapsed One-Timer</dt><dd>one order, over 180 days ago</dd></dl></div>
-      <div class="card s12"><h3>Cohort retention</h3><p class="sub">Share of each quarter's new customers who bought again in the window (14_cohort_retention.sql). Blank = window not over yet.</p><div class="scroll"><table class="heat" id="cohort"></table></div></div>
+      <div class="card s12"><h3>Cohort retention</h3><p class="sub">Share of each quarter's new customers who bought again in the window. Blank = window not over yet.</p><div class="scroll"><table class="heat" id="cohort"></table></div></div>
     </div>
   </section>
 
   <section class="view" id="v-products" hidden>
     <div class="kpis" id="kpisP"></div>
     <div class="g">
-      <div class="card s6"><h3>Revenue concentration (Pareto)</h3><p class="sub">Cumulative share of revenue by product rank (16_pareto_abc_analysis.sql)</p><div class="fig" id="pareto" style="min-height:330px"></div></div>
-      <div class="card s6 wide"><h3>Products bought together</h3><p class="sub">Top pairs by lift: how much more often they share an order than chance predicts (15_market_basket_analysis.sql)</p><div class="rows" id="aff"></div></div>
+      <div class="card s6"><h3>Revenue concentration (Pareto)</h3><p class="sub">Cumulative share of revenue by product rank</p><div class="fig" id="pareto" style="min-height:330px"></div></div>
+      <div class="card s6 wide"><h3>Products bought together</h3><p class="sub">Top pairs by lift: how much more often they share an order than chance predicts</p><div class="rows" id="aff"></div></div>
     </div>
   </section>
 
   <section class="view" id="v-quality" hidden>
     <div class="kpis" id="kpisQ"></div>
     <div class="g">
-      <div class="card s12"><h3>Quality checks, latest run</h3><p class="sub">dq.run_checks() · an error-severity failure stops the pipeline before the reports are built</p><div class="scroll"><table id="dq"></table></div></div>
+      <div class="card s12"><h3>Quality checks, latest run</h3><p class="sub">An error-severity failure stops the pipeline before the reports are built</p><div class="scroll"><table id="dq"></table></div></div>
     </div>
   </section>
 </main>
