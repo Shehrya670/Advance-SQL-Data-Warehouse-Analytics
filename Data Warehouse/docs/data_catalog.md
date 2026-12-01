@@ -1,7 +1,7 @@
 # Data Catalog for Gold Layer
 
 ## Overview
-> Database: PostgreSQL. All gold objects are **views** built on the silver layer (see `scripts/gold/ddl_gold.sql`).
+> Database: PostgreSQL. The dimension and fact tables are **physical tables** (`scripts/gold/ddl_gold.sql`) loaded from silver by `CALL gold.load_gold();` (`scripts/gold/proc_load_gold.sql`). Surrogate keys are assigned in a fixed order on each load; primary, unique and foreign keys are enforced.
 
 The Gold Layer is the business-level data representation, structured to support analytical and reporting use cases. It consists of **dimension tables** and **fact tables** for specific business metrics.
 
@@ -84,6 +84,6 @@ Time-based metrics (recency, days since last order) are measured against the **l
 
 | Object | Purpose |
 |--------|---------|
-| etl.load_log / etl.v_last_load | Row count and duration of every table load (bronze + silver), per batch |
+| etl.load_log / etl.v_last_load / etl.v_load_history | Row count and duration of every table load (bronze, silver, gold), per batch; kept across pipeline runs |
 | dq.checks | Registry of automated data quality checks (layer, severity, SQL returning failing rows) |
-| dq.check_results / dq.v_latest_results | History of every quality-check run (PASS / WARN / FAIL) |
+| dq.check_results / dq.v_latest_results / dq.v_run_history | Every quality-check result (PASS / WARN / FAIL), kept across pipeline runs; one summary row per run |

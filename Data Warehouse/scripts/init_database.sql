@@ -6,7 +6,7 @@ Script Purpose:
     Creates the schemas used by the warehouse inside the CURRENT database:
         bronze  -> raw data, loaded as-is from the CSV sources
         silver  -> cleaned & standardized data
-        gold    -> business-ready star schema (views) + reports
+        gold    -> business-ready star schema (tables) + report views
         etl     -> pipeline audit log (row counts / durations per load)
 
     Create the database first (once), then connect to it and run this script:
@@ -14,8 +14,11 @@ Script Purpose:
         \c DataWarehouse
 
 WARNING:
-    Running this script DROPS the schemas listed above (CASCADE) and every
-    object inside them. All data will be permanently deleted.
+    Running this script DROPS the bronze, silver and gold schemas (CASCADE)
+    and every object inside them. All warehouse data is rebuilt from scratch.
+
+    The etl schema is NOT dropped: etl.load_log keeps the history of every
+    run, so load volumes and durations can be compared over time.
 */
 
 -- CASCADE is required: a plain DROP SCHEMA fails as soon as the schema
@@ -23,17 +26,16 @@ WARNING:
 DROP SCHEMA IF EXISTS gold   CASCADE;
 DROP SCHEMA IF EXISTS silver CASCADE;
 DROP SCHEMA IF EXISTS bronze CASCADE;
-DROP SCHEMA IF EXISTS etl    CASCADE;
 
 CREATE SCHEMA bronze;
 CREATE SCHEMA silver;
 CREATE SCHEMA gold;
-CREATE SCHEMA etl;
+CREATE SCHEMA IF NOT EXISTS etl;
 
 -- =============================================================================
--- ETL audit log: one row per table load, so every run is traceable
+-- ETL audit log: one row per table load, kept across runs
 -- =============================================================================
-CREATE TABLE etl.load_log (
+CREATE TABLE IF NOT EXISTS etl.load_log (
     log_id           BIGSERIAL   PRIMARY KEY,
     batch_id         UUID        NOT NULL,
     layer            TEXT        NOT NULL,
@@ -69,8 +71,21 @@ END
 $$;
 
 -- Latest run per table, handy for monitoring
-CREATE VIEW etl.v_last_load AS
+CREATE OR REPLACE VIEW etl.v_last_load AS
 SELECT DISTINCT ON (table_name)
     layer, table_name, rows_loaded, duration_seconds, finished_at, batch_id
 FROM etl.load_log
 ORDER BY table_name, finished_at DESC;
+
+-- One row per table per day: spot volume changes or slow loads over time
+CREATE OR REPLACE VIEW etl.v_load_history AS
+SELECT
+    finished_at::DATE                  AS load_date,
+    layer,
+    table_name,
+    COUNT(*)                           AS loads,
+    MAX(rows_loaded)                   AS max_rows,
+    MIN(rows_loaded)                   AS min_rows,
+    ROUND(AVG(duration_seconds), 3)    AS avg_duration_seconds
+FROM etl.load_log
+GROUP BY finished_at::DATE, layer, table_name;

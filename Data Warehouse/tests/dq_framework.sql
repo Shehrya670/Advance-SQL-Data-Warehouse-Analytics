@@ -9,7 +9,8 @@ Script Purpose:
 
       dq.checks          -> registry of checks (each one = a query returning
                             the FAILING rows; 0 rows = pass)
-      dq.check_results   -> history of every execution (trend over time)
+      dq.check_results   -> history of every execution, kept across runs
+      dq.v_run_history   -> one row per run: passed / warnings / failures
       dq.run_checks()    -> executes all (or one layer of) checks, stores and
                             returns the results
       dq.assert_passed() -> raises an exception if any 'error' severity check
@@ -25,12 +26,15 @@ Usage:
     SELECT * FROM dq.run_checks('gold');    -- one layer
     CALL dq.assert_passed();
     SELECT * FROM dq.v_latest_results;
+    SELECT * FROM dq.v_run_history;
 ===============================================================================
 */
 
-DROP SCHEMA IF EXISTS dq CASCADE;
-CREATE SCHEMA dq;
+-- The schema and the results history are kept across runs; only the check
+-- registry is rebuilt, so edits to the checks below take effect each run.
+CREATE SCHEMA IF NOT EXISTS dq;
 
+DROP TABLE IF EXISTS dq.checks;
 CREATE TABLE dq.checks (
     check_id     SERIAL PRIMARY KEY,
     layer        TEXT NOT NULL CHECK (layer IN ('silver', 'gold')),
@@ -40,7 +44,7 @@ CREATE TABLE dq.checks (
     failing_rows_sql TEXT NOT NULL      -- query returning the offending rows
 );
 
-CREATE TABLE dq.check_results (
+CREATE TABLE IF NOT EXISTS dq.check_results (
     result_id    BIGSERIAL PRIMARY KEY,
     run_id       UUID        NOT NULL,
     run_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -195,6 +199,17 @@ CREATE OR REPLACE VIEW dq.v_latest_results AS
 SELECT r.*
 FROM dq.check_results r
 WHERE r.run_id = (SELECT run_id FROM dq.check_results ORDER BY result_id DESC LIMIT 1);
+
+CREATE OR REPLACE VIEW dq.v_run_history AS
+SELECT
+    run_id,
+    MIN(run_at)                                  AS run_at,
+    COUNT(*)                                     AS checks,
+    COUNT(*) FILTER (WHERE status = 'PASS')      AS passed,
+    COUNT(*) FILTER (WHERE status = 'WARN')      AS warnings,
+    COUNT(*) FILTER (WHERE status = 'FAIL')      AS failures
+FROM dq.check_results
+GROUP BY run_id;
 
 CREATE OR REPLACE PROCEDURE dq.assert_passed()
 LANGUAGE plpgsql

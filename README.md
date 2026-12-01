@@ -29,11 +29,12 @@ This project builds a complete SQL Data Warehouse (Bronze → Silver → Gold) a
 
 | Area | Upgrade |
 |------|---------|
-| ⚡ **One-command build** | `psql -f run_pipeline.sql` builds schemas → bronze → silver → gold → quality gate → analytics views in ~20 seconds |
-| 🛡️ **Automated data-quality gate** | 24 registered checks (`dq` schema) with history; any *error*-severity failure **stops the pipeline** before bad data reaches the reports |
-| 📒 **ETL audit log** | Every table load records row count + duration in `etl.load_log` |
+| ⚡ **One-command build** | `psql -f run_pipeline.sql` builds schemas → bronze → silver → gold → quality gate → analytics views → dashboard data in about 10 seconds |
+| 🛡️ **Automated data-quality gate** | 24 registered checks (`dq` schema), results kept across runs; any *error*-severity failure **stops the pipeline** before bad data reaches the reports |
+| 📒 **ETL audit log** | Every table load (bronze, silver, gold) records row count + duration in `etl.load_log`, kept across runs |
+| 🧱 **Gold as real tables** | Star schema stored as tables with primary, unique and foreign keys plus indexes, loaded by `gold.load_gold()` |
 | 🧮 **Advanced analytics pack** | RFM segmentation, cohort retention, market-basket analysis (support / confidence / lift), Pareto & ABC classification, churn risk based on each customer's own purchase rhythm |
-| 📊 **Insights dashboard** | **[Live on GitHub Pages](https://shehrya670.github.io/Advance-SQL-Data-Warehouse-Analytics/dashboard/)** ([source](dashboard/index.html)): an interactive bulletin of the findings + pipeline health |
+| 📊 **Insights dashboard** | **[Live on GitHub Pages](https://shehrya670.github.io/Advance-SQL-Data-Warehouse-Analytics/dashboard/)** ([source](dashboard/index.html)): tabbed BI dashboard (Overview · Customers · Products · Data quality) with a year filter and dark mode, regenerated from the warehouse on every pipeline run |
 | 🐞 **Bug fixes** | Silent ETL failures, broken customer report, wrong age groups, meaningless recency, corrupted CSV exports and more (see [Fixes](#-fixes-in-v2)) |
 
 ---
@@ -141,7 +142,7 @@ SQL-based dashboards & reports:
 | ETL Pipeline | PL/pgSQL Stored Procedures, psql `\copy`, one-command runner |
 | Data Quality | Registry-driven automated checks (`dq` schema) + ETL audit log (`etl` schema) |
 | EDA & Analytics | SQL (Window functions, Aggregations, CTEs) |
-| Visualization | Self-contained HTML/SVG dashboard |
+| Visualization | HTML/SVG dashboard, data exported from SQL (`dashboard/data.js`) |
 | Documentation | Markdown, PNG diagrams |
 
 ---
@@ -166,7 +167,13 @@ Advance-SQL-Project-Data-Warehousing-EDA-Advanced-Data-Analytics/
 │── 📄 README.md                               ← Main Project Documentation
 │── 📑 LICENSE                                  ← License for Project
 │── ⚡ run_pipeline.sql                         ← ONE-COMMAND build of the whole project
-│── 📊 dashboard/index.html                     ← Interactive insights dashboard
+│── 🚫 .gitignore / .nojekyll                   ← Ignore generated output / serve dashboard as static files
+│
+├── 📊 dashboard/
+│   ├── index.html                              ← Interactive BI dashboard (GitHub Pages)
+│   ├── data.js                                 ← Dashboard data, GENERATED from the gold layer
+│   ├── export_dashboard_data.sql               ← Regenerates data.js (run by run_pipeline.sql)
+│   └── preview.png                             ← Screenshot used in this README
 │
 ├── 🧱 Data Warehouse/
 │   │
@@ -181,7 +188,8 @@ Advance-SQL-Project-Data-Warehousing-EDA-Advanced-Data-Analytics/
 │   │   │   └── proc_load_silver.sql            ← Transform Bronze → Silver
 │   │   │
 │   │   └── gold/
-│   │       └── ddl_gold.sql                    ← Create Final Fact & Dimensions (DW)
+│   │       ├── ddl_gold.sql                    ← Create Final Fact & Dimension tables (keys + indexes)
+│   │       └── proc_load_gold.sql              ← Load Silver → Gold star schema
 │   │
 │   ├── tests/                                  ← Data Quality & Validation Scripts
 │   │   ├── dq_framework.sql                    ← Automated quality gate (24 checks)
@@ -213,7 +221,7 @@ Advance-SQL-Project-Data-Warehousing-EDA-Advanced-Data-Analytics/
 │
 └── 📊 EDA + Advanced Data Analysis/
     │
-    ├── Data Analysis .png                       ← EDA Output Summary Diagram
+    ├── Data Analysis.png                        ← EDA Output Summary Diagram
     │
     ├── scripts/                                 ← All SQL Scripts for Analysis
     │   ├── 00_init_database.sql                 ← Initialize Analysis Schema
@@ -318,6 +326,7 @@ silver/
     proc_load_silver.sql
 gold/
     ddl_gold.sql
+    proc_load_gold.sql
 ```
 
 ### 🔹 EDA SQL Scripts
@@ -365,7 +374,7 @@ cd Advance-SQL-Data-Warehouse-Analytics
 
 # 🏁 How to Run This Project
 
-**Requirements:** PostgreSQL 13+ and the `psql` client (installed with PostgreSQL; on Windows it lives in `C:\Program Files\PostgreSQL\<version>\bin`).
+**Requirements:** PostgreSQL 13+ (tested on 17 and 18) and the `psql` client (installed with PostgreSQL; on Windows it lives in `C:\Program Files\PostgreSQL\<version>\bin`).
 
 ### Option A: build everything with one command (recommended)
 Run from the **repository root** (the CSV paths are relative to it):
@@ -373,14 +382,17 @@ Run from the **repository root** (the CSV paths are relative to it):
 createdb -U postgres DataWarehouse
 psql -U postgres -d DataWarehouse -f run_pipeline.sql
 ```
-This creates the schemas, loads the raw CSVs into **bronze**, cleans them into **silver**, builds the **gold** star schema, runs the **data-quality gate** and creates all **report views**. It stops at the first error.
+This creates the schemas, loads the raw CSVs into **bronze**, cleans them into **silver**, loads the **gold** star schema, runs the **data-quality gate**, creates all **report views** and regenerates the **dashboard data** (`dashboard/data.js`). It stops at the first error.
 The example analyses inside scripts 12–17 are written to `analytics_output.txt`.
+Re-running it rebuilds the warehouse but keeps the load log and quality-check history.
 
 Then explore:
 ```sql
 SELECT * FROM gold.report_customer_rfm LIMIT 10;
 SELECT * FROM dq.v_latest_results;      -- quality-check results
 SELECT * FROM etl.v_last_load;          -- rows + duration per table
+SELECT * FROM dq.v_run_history;         -- pass / warn / fail per pipeline run
+SELECT * FROM etl.v_load_history;       -- load volumes and durations over time
 ```
 
 ### Option B: step by step (pgAdmin / any SQL client)
@@ -391,12 +403,13 @@ SELECT * FROM etl.v_last_load;          -- rows + duration per table
    `CALL bronze.load_bronze('<absolute path>/Data Warehouse/row_dataset');` (needs superuser and a path on the DB server),
    **or** `psql -f "Data Warehouse/scripts/bronze/load_bronze_client.sql"` from the repo root.
 5. `CALL silver.load_silver();`
-6. `gold/ddl_gold.sql`
+6. `gold/ddl_gold.sql`, `gold/proc_load_gold.sql`, then `CALL gold.load_gold();`
 7. `tests/dq_framework.sql`, then `SELECT * FROM dq.run_checks(); CALL dq.assert_passed();`
 8. Any script in `EDA + Advanced Data Analysis/scripts/` (01 → 17)
+9. Optional: `psql -f dashboard/export_dashboard_data.sql` from the repo root to refresh the dashboard data
 
 ### Option C: analytics only (no warehouse build)
-Load the exported gold CSVs into a **separate** database. Don't run it inside `DataWarehouse`, where `gold` holds the pipeline's views:
+Load the exported gold CSVs into a **separate** database. Don't run it inside `DataWarehouse`, where it would replace the pipeline's gold layer:
 ```bash
 createdb -U postgres DataWarehouseAnalytics
 psql -U postgres -d DataWarehouseAnalytics -f "EDA + Advanced Data Analysis/scripts/00_init_database.sql"
@@ -405,7 +418,9 @@ psql -U postgres -d DataWarehouseAnalytics -f "EDA + Advanced Data Analysis/scri
 ### Dashboard
 **Live:** https://shehrya670.github.io/Advance-SQL-Data-Warehouse-Analytics/dashboard/
 
-Or open [`dashboard/index.html`](dashboard/index.html) locally in a browser. The data is embedded, so no server is needed.
+Or open [`dashboard/index.html`](dashboard/index.html) locally in a browser; no server is needed.
+
+The numbers come from `dashboard/data.js`, which `run_pipeline.sql` regenerates from the gold layer on every run (or run `psql -d DataWarehouse -f dashboard/export_dashboard_data.sql` from the repo root). Commit the updated `data.js` and GitHub Pages republishes the dashboard.
 
 ---
 
@@ -429,7 +444,7 @@ Time-based metrics are measured against the **last order date in the data** (the
 `Data Warehouse/tests/dq_framework.sql` turns the manual quality-check scripts into an automated test suite:
 
 - **`dq.checks`**: a registry. Each check is a SQL query returning the *failing* rows, plus a layer and a severity (`error` / `warn`).
-- **`dq.run_checks()`**: runs every check and stores the results in **`dq.check_results`** (keeps history).
+- **`dq.run_checks()`**: runs every check and stores the results in **`dq.check_results`**, which is kept across pipeline runs (`dq.v_run_history` summarises each run).
 - **`dq.assert_passed()`**: raises an exception if any `error` check failed, so the pipeline halts.
 
 Coverage: primary-key uniqueness, trimmed text, standardized vocabularies, date ordering, `sales = quantity × price`, birthdate ranges, orphaned fact rows, and **row + revenue reconciliation** between layers. Current run: **21 pass, 3 warnings** (known gaps in the source data: 19 unparseable order dates, 7 products without a category, 337 customers without a country).
@@ -455,6 +470,9 @@ Adding a check is a single `INSERT INTO dq.checks`.
 | 11 | Subqueries without an alias fail on PostgreSQL < 16 | Aliases added |
 | 12 | Overlapping cost buckets (`BETWEEN 100 AND 500` / `BETWEEN 500 AND 1000`), integer division in averages, typos, a "monthly" comment on a yearly query | Corrected |
 | 13 | Data catalog used SQL Server types (`NVARCHAR`), a non-existent `maintenance_required` column and truncated descriptions | Corrected; new views and operational schemas documented |
+| 14 | Gold layer was views: surrogate keys recomputed by every query, no key constraints or indexes | Physical tables with primary / unique / foreign keys and indexes, loaded by `gold.load_gold()` |
+| 15 | Quality-check results and the load log were wiped on every pipeline run | Both are kept across runs; history views added |
+| 16 | Dashboard numbers were a one-off snapshot | `dashboard/export_dashboard_data.sql` regenerates them from the warehouse on every run |
 
 The gold fact table is **byte-for-byte identical** to the original output (verified by hash); only the fixes above change results.
 
