@@ -353,8 +353,8 @@ gold/
 
 # 📥 Clone This Repository
 ```
-git clone https://github.com/Harsh-Belekar/Advance-SQL-Project-Data-Warehousing-EDA-Advanced-Data-Analytics.git
-cd Advance-SQL-Project-Data-Warehousing-EDA-Advanced-Data-Analytics
+git clone https://github.com/Shehrya670/Advance-SQL-Data-Warehouse-Analytics.git
+cd Advance-SQL-Data-Warehouse-Analytics
 ```
 
 ---
@@ -486,6 +486,8 @@ No real customer or company data is used.
 📬 [LinkedIn](https://www.linkedin.com/in/harshbelekar) | 🔗[GitHub](https://github.com/Harsh-Belekar)
 
 📧 [harshbelekar74@gmail.com](mailto:harshbelekar74@gmail.com)
+
+📂 Original project: [Harsh-Belekar/Advance-SQL-Project-Data-Warehousing-EDA-Advanced-Data-Analytics](https://github.com/Harsh-Belekar/Advance-SQL-Project-Data-Warehousing-EDA-Advanced-Data-Analytics)
 
 ---
 
