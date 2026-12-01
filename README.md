@@ -16,6 +16,8 @@ This project simulates a **real industry-grade data engineering + business analy
 
 ### 📊 [View the live insights dashboard →](https://shehrya670.github.io/Advance-SQL-Data-Warehouse-Analytics/dashboard/)
 
+[![Dashboard preview: headline findings, key figures and the monthly revenue trend](dashboard/preview.png)](https://shehrya670.github.io/Advance-SQL-Data-Warehouse-Analytics/dashboard/)
+
 ---
 
 ## 🔍 Summary  
