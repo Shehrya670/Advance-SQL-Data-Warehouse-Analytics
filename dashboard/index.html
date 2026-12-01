@@ -4,253 +4,303 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Retail Warehouse Insights</title>
+<title>Retail Sales Analytics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: a findings bulletin for a retail leadership team
-   IDEA a central-bank style bulletin: ruled columns, finding-first headings
-   PICTURE the 38-month revenue curve, drawn full width with its 2013 step-change
-   COLOUR white ground, ink #14161a, deep teal #0b5d63 leads, rule grey, amber for warnings
-   TYPE Libre Caslon Text headlines + Inter text
-   LAYOUT title + key figures across the top, revenue chart two-thirds with mix column beside; stacked on phones */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eeee);--mute:light-dark(#5d646b,#9aa8aa);--rule:light-dark(#dfe3e6,#24343a);--panel:light-dark(#f4f7f7,#132024);--acc:light-dark(#0b5d63,#4fb3b9);--acc2:light-dark(#9cc7c9,#2c6e73);--warn:light-dark(#b26b00,#f0b04a);--bad:light-dark(#b3261e,#f07a72);--good:light-dark(#1e7d32,#5cc46e)}
+/* VOICE work: an operational BI dashboard, not a report
+   IDEA a BI tool's workspace: app bar, tabs, filter, KPI tiles, chart panels
+   PICTURE the monthly revenue panel, the selected year lit up against the full history
+   COLOUR grey canvas, white cards, ink #14161a, deep teal #0b5d63 leads, pale teal supports, green/red only for change
+   TYPE Inter throughout, tabular figures
+   LAYOUT app bar with tabs + year filter; KPI row; 12-col panel grid (8/4 and 4/8); single column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f3,#0d1315);--card:light-dark(#ffffff,#162024);--ink:light-dark(#14161a,#e6eced);--mute:light-dark(#5d666c,#9aa8ab);--line:light-dark(#dde3e6,#26343a);--acc:light-dark(#0b5d63,#4fb3b9);--acc2:light-dark(#a9d0d2,#2c6e73);--bar:light-dark(#0b5d63,#0b5d63);--up:light-dark(#1e7d32,#5cc46e);--down:light-dark(#b3261e,#f07a72);--warn:light-dark(#9a5b00,#f0b04a)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--rule)}
-.wrap{max-width:1240px;margin:0 auto}
-h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.1;margin:0}
-h1{font-size:clamp(30px,4.2vw,48px);max-width:24ch}
-h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:6px}
-.lede{color:var(--mute);margin:10px 0 0;max-width:68ch}
-.sub{color:var(--mute);font-size:14px;margin:0 0 16px;max-width:70ch}
-.tag{display:inline-block;background:var(--acc);color:var(--bg);font-size:13px;font-weight:600;padding:3px 10px;margin-bottom:14px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:0;margin-top:24px;border-top:2px solid var(--ink)}
-.kpi{padding:12px 16px 10px 0;border-bottom:1px solid var(--rule)}
-.kpi b{display:block;font:400 clamp(24px,2.6vw,32px)/1.1 "Libre Caslon Text",Georgia,serif;white-space:nowrap}
-.kpi span{font-size:13px;color:var(--mute)}
-.grid2{display:grid;gap:clamp(20px,3vw,40px)}
-@media(min-width:900px){.grid2{grid-template-columns:2fr 1fr}.grid2.even{grid-template-columns:1fr 1fr}}
-.fig{position:relative;min-height:340px}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--bar);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top .in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+.brand h1{font-size:19px;font-weight:600;margin:0;line-height:1.2}
+.brand p{margin:0;font-size:13px;opacity:.8}
+.seg{display:flex;background:rgba(0,0,0,.22);border-radius:8px;padding:3px;gap:2px}
+.seg button{font:500 13px Inter,sans-serif;color:#fff;background:none;border:0;border-radius:6px;padding:7px 13px;cursor:pointer;min-height:34px}
+.seg button:hover{background:rgba(255,255,255,.12)}
+.seg button[aria-pressed=true]{background:#fff;color:#0b5d63}
+.seg button:focus-visible,.tabs a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.fl{display:flex;align-items:center;gap:10px;font-size:13px}
+.fl .all{opacity:.85}
+.tabs{max-width:1320px;margin:10px auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs a{color:#fff;opacity:.75;text-decoration:none;font-weight:500;font-size:14px;padding:10px 14px 12px;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a:hover{opacity:1}
+.tabs a[aria-current=page]{opacity:1;border-bottom-color:#fff}
+main{padding:20px max(4vw,16px,env(safe-area-inset-right,0px)) 32px max(4vw,16px,env(safe-area-inset-left,0px))}
+.view{max-width:1320px;margin:0 auto}
+.g{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.kpis{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h3{font-size:15px;font-weight:600;margin:0}
+.card .sub{font-size:13px;color:var(--mute);margin:2px 0 14px}
+.kpi .lab{font-size:13px;color:var(--mute);font-weight:500}
+.kpi .v{font-size:clamp(24px,2.4vw,30px);font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:4px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .d{font-size:13px;color:var(--mute)}
+.d .up{color:var(--up);font-weight:600}.d .dn{color:var(--down);font-weight:600}
+.fig{position:relative;min-height:300px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-.rows{display:grid;gap:10px}
-.row{display:grid;grid-template-columns:minmax(7em,10em) 1fr max-content;gap:10px;align-items:center;font-size:14px}
-.row .lab{overflow-wrap:anywhere}
-.track{height:14px;position:relative}
-.bar{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:0 4px 4px 0}
+svg text{font:12px Inter,sans-serif;fill:var(--mute)}
+.rows{display:grid;gap:9px}
+.row{display:grid;grid-template-columns:minmax(6.5em,9em) 1fr max-content;gap:10px;align-items:center;font-size:13px;border-radius:4px}
+.row:hover .bar{filter:brightness(1.15)}
+.track{height:12px;position:relative;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:0 3px 3px 0}
+.bar{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:0 3px 3px 0;transition:width .35s ease}
 .bar.alt{background:var(--acc2)}
-.val{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;color:var(--ink)}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:10px}
-.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.val{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:-6px 0 12px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th{font-weight:600;text-align:left;color:var(--mute);font-size:13px;border-bottom:1px solid var(--ink);padding:6px 8px}
-td{padding:6px 8px;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
-td.n,th.n{text-align:right;white-space:nowrap}
-.heat td.c{text-align:center;color:var(--ink);min-width:4.2em}
-.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;border:1px solid currentColor}
-.ok{color:var(--good)}.wa{color:var(--warn)}.fa{color:var(--bad)}
-.note{font-size:13px;color:var(--mute);margin-top:10px}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:4px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s}
-.big{font:400 clamp(40px,5vw,60px)/1 "Libre Caslon Text",Georgia,serif;color:var(--acc)}
-.stat{border-top:2px solid var(--ink);padding-top:12px;margin-bottom:22px}
-.stat p{margin:6px 0 0;font-size:15px}
-details summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;padding:8px 0}
-footer{color:var(--mute);font-size:13px}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:7em 1fr max-content}}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-weight:600;text-align:left;color:var(--mute);border-bottom:1px solid var(--line);padding:7px 8px;white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.n{text-align:right;white-space:nowrap}
+.heat td.c{text-align:center;min-width:4.3em}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}
+.ok{color:var(--up)}.wa{color:var(--warn)}.fa{color:var(--down)}
+.ins{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.ins li{display:grid;grid-template-columns:5.5em 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.ins li:last-child{border-bottom:0}
+.ins b{font-size:22px;font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ins a{color:var(--acc);font-weight:500;text-decoration:none;white-space:nowrap}
+.ins a:hover{text-decoration:underline}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;padding:6px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-115%);opacity:0;transition:opacity .1s;z-index:2}
+.wide .row{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) max-content}
+.key{display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;margin:20px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13px}
+.pc::before{content:' · '}
+.key dt{font-weight:600}.key dd{margin:0;color:var(--mute)}
+footer{max-width:1320px;margin:20px auto 0;font-size:12px;color:var(--mute)}
+@media(max-width:1000px){.s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
+@media(max-width:600px){#rfm th:nth-child(2),#rfm td:nth-child(2){display:none}.pc{display:block;color:var(--mute)}.pc::before{content:''}.card{padding:14px}}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}
 </style>
 </head>
 <body>
-<section class="band" style="border-top:0">
-  <div class="wrap">
-    <span class="tag">Data warehouse bulletin · Dec 2010 – Jan 2014</span>
-    <h1>Revenue nearly tripled in 2013, yet the largest slice of sales sits with customers now at risk</h1>
-    <p class="lede">Every figure comes from the PostgreSQL gold layer: 60,398 sales lines from the CRM and ERP sources.</p>
+<header class="top">
+  <div class="in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="1" y="9" width="4" height="8" rx="1" fill="#fff"/><rect x="7" y="5" width="4" height="12" rx="1" fill="#fff" opacity=".8"/><rect x="13" y="1" width="4" height="16" rx="1" fill="#fff" opacity=".6"/></svg></div>
+      <div><h1>Retail Sales Analytics</h1><p>PostgreSQL data warehouse · Dec 2010 – Jan 2014</p></div>
+    </div>
+    <div class="fl" id="filter"><span>Year</span><div class="seg" role="group" aria-label="Year filter" id="years"></div></div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <a href="#overview">Overview</a><a href="#customers">Customers</a><a href="#products">Products</a><a href="#quality">Data quality</a>
+  </nav>
+</header>
+
+<main>
+  <section class="view" id="v-overview">
     <div class="kpis" id="kpis"></div>
-  </div>
-</section>
+    <div class="g">
+      <div class="card s8"><h3>Monthly revenue</h3><p class="sub" id="trendSub"></p><div class="fig" id="trend"><div class="tip" id="tip"></div></div></div>
+      <div class="card s4"><h3>Revenue by category</h3><p class="sub" id="catSub"></p><div class="rows" id="cat"></div>
+        <h3 style="margin-top:22px">Revenue by country</h3><p class="sub" id="ctySub"></p><div class="rows" id="country"></div></div>
+      <div class="card s12"><h3>Key findings</h3><p class="sub">All time · from the analytics views built by run_pipeline.sql</p><ul class="ins" id="insights"></ul></div>
+    </div>
+  </section>
 
-<section class="band">
-  <div class="wrap grid2">
-    <div>
-      <h2>2013 brought a step change: more customers, smaller baskets</h2>
-      <p class="sub">Monthly revenue, Jan 2011 – Dec 2013 (the partial first and last months are left out). Hover for customers and orders.</p>
-      <div class="fig" id="trend" style="min-height:360px"><div class="tip" id="tip"></div></div>
+  <section class="view" id="v-customers" hidden>
+    <div class="kpis" id="kpisC"></div>
+    <div class="g">
+      <div class="card s8"><h3>RFM segments: share of customers vs share of revenue</h3><p class="sub">All time · each customer scored 1–5 on recency, frequency and spend (13_rfm_segmentation.sql)</p>
+        <div class="legend"><span><i class="sw" style="background:var(--acc2)"></i>Share of customers</span><span><i class="sw" style="background:var(--acc)"></i>Share of revenue</span></div>
+        <div class="scroll"><table id="rfm"></table></div></div>
+      <div class="card s4"><h3>Churn risk</h3><p class="sub">Days since last order vs each customer's usual gap between orders (17_churn_risk_analysis.sql)</p><div class="rows" id="churn"></div>
+        <dl class="key"><dt>Active</dt><dd>within 1.5× their usual gap</dd><dt>Cooling Down</dt><dd>1.5–3× their usual gap</dd><dt>At Risk</dt><dd>more than 3× their usual gap</dd><dt>New - Watch</dt><dd>one order, in the last 180 days</dd><dt>Lapsed One-Timer</dt><dd>one order, over 180 days ago</dd></dl></div>
+      <div class="card s12"><h3>Cohort retention</h3><p class="sub">Share of each quarter's new customers who bought again in the window (14_cohort_retention.sql). Blank = window not over yet.</p><div class="scroll"><table class="heat" id="cohort"></table></div></div>
     </div>
-    <div>
-      <h2>Bikes are 96% of revenue</h2>
-      <p class="sub">Revenue by product category</p>
-      <div class="rows" id="cat"></div>
-      <h2 style="margin-top:28px">US and Australia lead</h2>
-      <p class="sub">Revenue by customer country</p>
-      <div class="rows" id="country"></div>
-    </div>
-  </div>
-</section>
+  </section>
 
-<section class="band">
-  <div class="wrap">
-    <h2>‘At Risk’ is the biggest revenue segment: 10% of customers, 23% of sales</h2>
-    <p class="sub">RFM segmentation (13_rfm_segmentation.sql). Each customer is scored 1–5 on recency, frequency and spend, then named.</p>
-    <div class="legend"><span><i class="sw" style="background:var(--acc2)"></i>Share of customers</span><span><i class="sw" style="background:var(--acc)"></i>Share of revenue</span></div>
-    <div class="scroll"><table id="rfm"></table></div>
-  </div>
-</section>
+  <section class="view" id="v-products" hidden>
+    <div class="kpis" id="kpisP"></div>
+    <div class="g">
+      <div class="card s6"><h3>Revenue concentration (Pareto)</h3><p class="sub">Cumulative share of revenue by product rank (16_pareto_abc_analysis.sql)</p><div class="fig" id="pareto" style="min-height:330px"></div></div>
+      <div class="card s6 wide"><h3>Products bought together</h3><p class="sub">Top pairs by lift: how much more often they share an order than chance predicts (15_market_basket_analysis.sql)</p><div class="rows" id="aff"></div></div>
+    </div>
+  </section>
 
-<section class="band">
-  <div class="wrap grid2 even">
-    <div>
-      <h2>Repeat buying arrived in 2013, when older cohorts came back</h2>
-      <p class="sub">Quarterly acquisition cohorts (14_cohort_retention.sql): share of each cohort that bought again in the window after its first purchase. Blank means the window is not over yet.</p>
-      <div class="scroll"><table class="heat" id="cohort"></table></div>
-      <p class="note">No 2011 customer bought again within a year, yet 92% of the 2011 Q4 cohort returned in months 13–24, the 2013 expansion.</p>
+  <section class="view" id="v-quality" hidden>
+    <div class="kpis" id="kpisQ"></div>
+    <div class="g">
+      <div class="card s12"><h3>Quality checks, latest run</h3><p class="sub">dq.run_checks() · an error-severity failure stops the pipeline before the reports are built</p><div class="scroll"><table id="dq"></table></div></div>
     </div>
-    <div>
-      <h2>Tires sell their tubes: lift up to 16×</h2>
-      <p class="sub">Market basket analysis (15_market_basket_analysis.sql). Lift = how much more often two products share an order than chance predicts.</p>
-      <div class="rows" id="aff"></div>
-    </div>
-  </div>
-</section>
-
-<section class="band">
-  <div class="wrap grid2 even">
-    <div>
-      <h2>27% of products earn 80% of revenue</h2>
-      <p class="sub">Cumulative revenue share by product rank (16_pareto_abc_analysis.sql)</p>
-      <div class="fig" id="pareto" style="min-height:300px"></div>
-    </div>
-    <div>
-      <div class="stat"><div class="big" id="paretoCust"></div><p id="paretoCustTxt"></p></div>
-      <h2>Only 2.5% are overdue against their own rhythm</h2>
-      <p class="sub">Churn risk (17_churn_risk_analysis.sql) compares days since the last order with each customer's usual gap between orders. One-time buyers are judged on days since their only order.</p>
-      <div class="rows" id="churn"></div>
-    </div>
-  </div>
-</section>
-
-<section class="band">
-  <div class="wrap">
-    <div>
-      <h2 id="dqTitle">Pipeline health</h2>
-      <p class="sub">Latest run of the automated quality gate (dq.run_checks). An error-severity failure stops the pipeline before the reports are built.</p>
-      <div class="scroll"><table id="dq"></table></div>
-    </div>
-  </div>
-</section>
-
-<footer class="band"><div class="wrap">Synthetic retail dataset for learning purposes. Rebuild the numbers with <code>run_pipeline.sql</code>.</div></footer>
+  </section>
+  <footer>Synthetic retail dataset for learning purposes. Rebuild the numbers with run_pipeline.sql.</footer>
+</main>
 
 <script>
 {
-const D = {"kpi": {"revenue": 29356250, "orders": 27659, "customers": 18484, "units": 60423, "products_sold": 130, "first": "2010-12-29", "last": "2014-01-28"}, "repeat": {"customers": 18482, "returned": 6746}, "monthly": [{"m": "2010-12", "rev": 43419, "cust": 14, "orders": 14}, {"m": "2011-01", "rev": 469795, "cust": 144, "orders": 144}, {"m": "2011-02", "rev": 466307, "cust": 144, "orders": 144}, {"m": "2011-03", "rev": 485165, "cust": 150, "orders": 150}, {"m": "2011-04", "rev": 502042, "cust": 157, "orders": 157}, {"m": "2011-05", "rev": 561647, "cust": 174, "orders": 174}, {"m": "2011-06", "rev": 737793, "cust": 230, "orders": 230}, {"m": "2011-07", "rev": 596710, "cust": 188, "orders": 188}, {"m": "2011-08", "rev": 614516, "cust": 193, "orders": 193}, {"m": "2011-09", "rev": 603047, "cust": 185, "orders": 185}, {"m": "2011-10", "rev": 708164, "cust": 221, "orders": 221}, {"m": "2011-11", "rev": 660507, "cust": 208, "orders": 208}, {"m": "2011-12", "rev": 669395, "cust": 222, "orders": 222}, {"m": "2012-01", "rev": 495363, "cust": 252, "orders": 252}, {"m": "2012-02", "rev": 506992, "cust": 260, "orders": 260}, {"m": "2012-03", "rev": 373478, "cust": 212, "orders": 212}, {"m": "2012-04", "rev": 400324, "cust": 219, "orders": 219}, {"m": "2012-05", "rev": 358866, "cust": 207, "orders": 207}, {"m": "2012-06", "rev": 555142, "cust": 318, "orders": 318}, {"m": "2012-07", "rev": 444533, "cust": 246, "orders": 246}, {"m": "2012-08", "rev": 523887, "cust": 294, "orders": 294}, {"m": "2012-09", "rev": 486149, "cust": 269, "orders": 269}, {"m": "2012-10", "rev": 535125, "cust": 313, "orders": 313}, {"m": "2012-11", "rev": 537918, "cust": 324, "orders": 324}, {"m": "2012-12", "rev": 624454, "cust": 354, "orders": 355}, {"m": "2013-01", "rev": 857758, "cust": 627, "orders": 632}, {"m": "2013-02", "rev": 771218, "cust": 1373, "orders": 1421}, {"m": "2013-03", "rev": 1049732, "cust": 1631, "orders": 1690}, {"m": "2013-04", "rev": 1045860, "cust": 1564, "orders": 1612}, {"m": "2013-05", "rev": 1284456, "cust": 1719, "orders": 1792}, {"m": "2013-06", "rev": 1642948, "cust": 1948, "orders": 2007}, {"m": "2013-07", "rev": 1371595, "cust": 1796, "orders": 1875}, {"m": "2013-08", "rev": 1545910, "cust": 1898, "orders": 1964}, {"m": "2013-09", "rev": 1447324, "cust": 1832, "orders": 1884}, {"m": "2013-10", "rev": 1673261, "cust": 2073, "orders": 2131}, {"m": "2013-11", "rev": 1780688, "cust": 2036, "orders": 2087}, {"m": "2013-12", "rev": 1874128, "cust": 2133, "orders": 2192}, {"m": "2014-01", "rev": 45642, "cust": 834, "orders": 871}], "category": [{"k": "Bikes", "rev": 28316272, "orders": 15205}, {"k": "Accessories", "rev": 700262, "orders": 18208}, {"k": "Clothing", "rev": 339716, "orders": 7461}], "country": [{"k": "United States", "rev": 9162327, "cust": 7482}, {"k": "Australia", "rev": 9060172, "cust": 3591}, {"k": "United Kingdom", "rev": 3391376, "cust": 1913}, {"k": "Germany", "rev": 2894066, "cust": 1780}, {"k": "France", "rev": 2643751, "cust": 1810}, {"k": "Canada", "rev": 1977738, "cust": 1571}, {"k": "n/a", "rev": 226820, "cust": 337}], "rfm": [{"seg": "At Risk", "cust": 1939, "rev": 6702422, "rec": 282, "freq": 2.02}, {"seg": "Potential Loyalists", "cust": 2355, "rev": 5739053, "rec": 73, "freq": 2.0}, {"seg": "Need Attention", "cust": 3378, "rev": 4387547, "rec": 168, "freq": 1.35}, {"seg": "Champions", "cust": 539, "rev": 3481981, "rec": 75, "freq": 3.56}, {"seg": "Lost", "cust": 2846, "rev": 2491033, "rec": 409, "freq": 1.0}, {"seg": "New Customers", "cust": 4147, "rev": 2246687, "rec": 71, "freq": 1.0}, {"seg": "Loyal Customers", "cust": 669, "rev": 1915606, "rec": 107, "freq": 3.87}, {"seg": "Cannot Lose Them", "cust": 171, "rev": 1226368, "rec": 247, "freq": 3.07}, {"seg": "Hibernating", "cust": 2438, "rev": 1160561, "rec": 246, "freq": 1.0}], "churn": [{"s": "Lapsed One-Timer", "cust": 6014, "sales": 3911633, "aov": 650.42}, {"s": "Active", "cust": 5868, "sales": 21423302, "aov": 1633.25}, {"s": "New - Watch", "cust": 5608, "sales": 2835607, "aov": 505.64}, {"s": "Cooling Down", "cust": 529, "sales": 911300, "aov": 747.74}, {"s": "At Risk", "cust": 463, "sales": 269416, "aov": 274.88}], "affinity": [{"a": "Touring Tire", "b": "Touring Tire Tube", "n": 808, "conf": 86.4, "lift": 16.06}, {"a": "HL Road Tire", "b": "Road Tire Tube", "n": 596, "conf": 69.5, "lift": 8.09}, {"a": "ML Road Tire", "b": "Road Tire Tube", "n": 606, "conf": 65.4, "lift": 7.62}, {"a": "Road-350-W Yellow- 44", "b": "ML Road Tire", "n": 52, "conf": 24.1, "lift": 7.19}, {"a": "Road Bottle Cage", "b": "Road-750 Black- 58", "n": 139, "conf": 8.1, "lift": 6.72}, {"a": "Road-750 Black- 48", "b": "LL Road Tire", "n": 92, "conf": 25.3, "lift": 6.71}, {"a": "Road-350-W Yellow- 48", "b": "ML Road Tire", "n": 52, "conf": 22.4, "lift": 6.69}, {"a": "Road-750 Black- 44", "b": "LL Road Tire", "n": 90, "conf": 25.0, "lift": 6.62}, {"a": "Road-350-W Yellow- 40", "b": "ML Road Tire", "n": 53, "conf": 21.5, "lift": 6.44}, {"a": "Road Bottle Cage", "b": "Road-750 Black- 52", "n": 151, "conf": 8.8, "lift": 6.32}], "pareto_products": [{"r": 1, "cum": 4.68}, {"r": 2, "cum": 9.32}, {"r": 3, "cum": 13.88}, {"r": 4, "cum": 18.31}, {"r": 5, "cum": 22.73}, {"r": 6, "cum": 27.01}, {"r": 7, "cum": 31.12}, {"r": 8, "cum": 35.22}, {"r": 9, "cum": 38.89}, {"r": 10, "cum": 42.49}, {"r": 11, "cum": 45.91}, {"r": 12, "cum": 48.41}, {"r": 13, "cum": 50.81}, {"r": 14, "cum": 53.16}, {"r": 15, "cum": 55.3}, {"r": 16, "cum": 57.42}, {"r": 17, "cum": 58.86}, {"r": 18, "cum": 60.29}, {"r": 19, "cum": 61.69}, {"r": 20, "cum": 63.04}, {"r": 21, "cum": 64.39}, {"r": 22, "cum": 65.73}, {"r": 23, "cum": 67.04}, {"r": 24, "cum": 68.32}, {"r": 25, "cum": 69.57}, {"r": 26, "cum": 70.8}, {"r": 27, "cum": 72.02}, {"r": 28, "cum": 73.22}, {"r": 29, "cum": 74.4}, {"r": 30, "cum": 75.55}, {"r": 31, "cum": 76.69}, {"r": 32, "cum": 77.79}, {"r": 33, "cum": 78.85}, {"r": 34, "cum": 79.85}, {"r": 35, "cum": 80.85}, {"r": 36, "cum": 81.81}, {"r": 37, "cum": 82.52}, {"r": 38, "cum": 83.21}, {"r": 39, "cum": 83.88}, {"r": 40, "cum": 84.55}, {"r": 41, "cum": 85.21}, {"r": 42, "cum": 85.87}, {"r": 43, "cum": 86.48}, {"r": 44, "cum": 87.05}, {"r": 45, "cum": 87.61}, {"r": 46, "cum": 88.13}, {"r": 47, "cum": 88.62}, {"r": 48, "cum": 89.05}, {"r": 49, "cum": 89.47}, {"r": 50, "cum": 89.87}, {"r": 51, "cum": 90.26}, {"r": 52, "cum": 90.62}, {"r": 53, "cum": 90.98}, {"r": 54, "cum": 91.33}, {"r": 55, "cum": 91.66}, {"r": 56, "cum": 92.0}, {"r": 57, "cum": 92.26}, {"r": 58, "cum": 92.51}, {"r": 59, "cum": 92.76}, {"r": 60, "cum": 92.99}, {"r": 61, "cum": 93.22}, {"r": 62, "cum": 93.42}, {"r": 63, "cum": 93.61}, {"r": 64, "cum": 93.8}, {"r": 65, "cum": 93.99}, {"r": 66, "cum": 94.19}, {"r": 67, "cum": 94.35}, {"r": 68, "cum": 94.52}, {"r": 69, "cum": 94.68}, {"r": 70, "cum": 94.84}, {"r": 71, "cum": 95.0}, {"r": 72, "cum": 95.16}, {"r": 73, "cum": 95.32}, {"r": 74, "cum": 95.46}, {"r": 75, "cum": 95.61}, {"r": 76, "cum": 95.75}, {"r": 77, "cum": 95.89}, {"r": 78, "cum": 96.03}, {"r": 79, "cum": 96.17}, {"r": 80, "cum": 96.3}, {"r": 81, "cum": 96.43}, {"r": 82, "cum": 96.56}, {"r": 83, "cum": 96.7}, {"r": 84, "cum": 96.82}, {"r": 85, "cum": 96.94}, {"r": 86, "cum": 97.06}, {"r": 87, "cum": 97.18}, {"r": 88, "cum": 97.29}, {"r": 89, "cum": 97.38}, {"r": 90, "cum": 97.49}, {"r": 91, "cum": 97.58}, {"r": 92, "cum": 97.67}, {"r": 93, "cum": 97.76}, {"r": 94, "cum": 97.85}, {"r": 95, "cum": 97.94}, {"r": 96, "cum": 98.03}, {"r": 97, "cum": 98.12}, {"r": 98, "cum": 98.2}, {"r": 99, "cum": 98.28}, {"r": 100, "cum": 98.36}, {"r": 101, "cum": 98.44}, {"r": 102, "cum": 98.52}, {"r": 103, "cum": 98.6}, {"r": 104, "cum": 98.67}, {"r": 105, "cum": 98.75}, {"r": 106, "cum": 98.81}, {"r": 107, "cum": 98.89}, {"r": 108, "cum": 98.96}, {"r": 109, "cum": 99.04}, {"r": 110, "cum": 99.11}, {"r": 111, "cum": 99.18}, {"r": 112, "cum": 99.25}, {"r": 113, "cum": 99.33}, {"r": 114, "cum": 99.4}, {"r": 115, "cum": 99.47}, {"r": 116, "cum": 99.54}, {"r": 117, "cum": 99.58}, {"r": 118, "cum": 99.64}, {"r": 119, "cum": 99.68}, {"r": 120, "cum": 99.72}, {"r": 121, "cum": 99.76}, {"r": 122, "cum": 99.8}, {"r": 123, "cum": 99.84}, {"r": 124, "cum": 99.88}, {"r": 125, "cum": 99.91}, {"r": 126, "cum": 99.94}, {"r": 127, "cum": 99.96}, {"r": 128, "cum": 99.98}, {"r": 129, "cum": 99.99}, {"r": 130, "cum": 100.0}], "pareto_customers": {"n80": 5155, "total": 18484}, "dq": [{"layer": "silver", "name": "crm_cust_info_pk_unique_not_null", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_cust_info_names_trimmed", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_cust_info_domains", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_prd_info_pk_unique_not_null", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_prd_info_cost_valid", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_prd_info_line_domain", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_prd_info_date_order", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_sales_date_order", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_sales_amount_consistent", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_sales_order_date_present", "sev": "warn", "failed": 19, "status": "WARN"}, {"layer": "silver", "name": "crm_sales_row_reconciliation", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "erp_cust_az12_bdate_range", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "erp_cust_az12_gender_domain", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "erp_loc_a101_country_not_blank", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "erp_px_cat_trimmed", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "gold", "name": "dim_customers_key_unique", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "gold", "name": "dim_customers_business_key_unique", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "gold", "name": "dim_products_key_unique", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "gold", "name": "fact_sales_orphan_customers", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "gold", "name": "fact_sales_orphan_products", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "gold", "name": "fact_sales_row_reconciliation", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "gold", "name": "fact_sales_revenue_reconciliation", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "gold", "name": "dim_products_category_present", "sev": "warn", "failed": 7, "status": "WARN"}, {"layer": "gold", "name": "dim_customers_country_known", "sev": "warn", "failed": 337, "status": "WARN"}]};
-const C = [{"q" : "2011 Q1", "size" : 438, "w" : [0.0, 0.0, 0.0, 11.6]}, {"q" : "2011 Q2", "size" : 561, "w" : [0.0, 0.0, 0.0, 36.9]}, {"q" : "2011 Q3", "size" : 566, "w" : [0.0, 0.0, 0.0, 66.3]}, {"q" : "2011 Q4", "size" : 651, "w" : [0.0, 0.0, 0.0, 91.7]}, {"q" : "2012 Q1", "size" : 724, "w" : [0.0, 0.0, 6.6, null]}, {"q" : "2012 Q2", "size" : 744, "w" : [0.0, 0.1, 25.7, null]}, {"q" : "2012 Q3", "size" : 809, "w" : [0.2, 14.2, 59.1, null]}, {"q" : "2012 Q4", "size" : 948, "w" : [6.8, 11.2, 69.8, null]}, {"q" : "2013 Q1", "size" : 2576, "w" : [10.5, 10.6, null, null]}, {"q" : "2013 Q2", "size" : 3383, "w" : [8.4, 8.4, null, null]}, {"q" : "2013 Q3", "size" : 3153, "w" : [7.1, null, null, null]}, {"q" : "2013 Q4", "size" : 3409, "w" : [null, null, null, null]}, {"q" : "2014 Q1", "size" : 506, "w" : [null, null, null, null]}];
+const D = {"repeat": {"customers": 18482, "returned": 6746}, "monthly": [{"m": "2010-12", "rev": 43419, "cust": 14, "orders": 14}, {"m": "2011-01", "rev": 469795, "cust": 144, "orders": 144}, {"m": "2011-02", "rev": 466307, "cust": 144, "orders": 144}, {"m": "2011-03", "rev": 485165, "cust": 150, "orders": 150}, {"m": "2011-04", "rev": 502042, "cust": 157, "orders": 157}, {"m": "2011-05", "rev": 561647, "cust": 174, "orders": 174}, {"m": "2011-06", "rev": 737793, "cust": 230, "orders": 230}, {"m": "2011-07", "rev": 596710, "cust": 188, "orders": 188}, {"m": "2011-08", "rev": 614516, "cust": 193, "orders": 193}, {"m": "2011-09", "rev": 603047, "cust": 185, "orders": 185}, {"m": "2011-10", "rev": 708164, "cust": 221, "orders": 221}, {"m": "2011-11", "rev": 660507, "cust": 208, "orders": 208}, {"m": "2011-12", "rev": 669395, "cust": 222, "orders": 222}, {"m": "2012-01", "rev": 495363, "cust": 252, "orders": 252}, {"m": "2012-02", "rev": 506992, "cust": 260, "orders": 260}, {"m": "2012-03", "rev": 373478, "cust": 212, "orders": 212}, {"m": "2012-04", "rev": 400324, "cust": 219, "orders": 219}, {"m": "2012-05", "rev": 358866, "cust": 207, "orders": 207}, {"m": "2012-06", "rev": 555142, "cust": 318, "orders": 318}, {"m": "2012-07", "rev": 444533, "cust": 246, "orders": 246}, {"m": "2012-08", "rev": 523887, "cust": 294, "orders": 294}, {"m": "2012-09", "rev": 486149, "cust": 269, "orders": 269}, {"m": "2012-10", "rev": 535125, "cust": 313, "orders": 313}, {"m": "2012-11", "rev": 537918, "cust": 324, "orders": 324}, {"m": "2012-12", "rev": 624454, "cust": 354, "orders": 355}, {"m": "2013-01", "rev": 857758, "cust": 627, "orders": 632}, {"m": "2013-02", "rev": 771218, "cust": 1373, "orders": 1421}, {"m": "2013-03", "rev": 1049732, "cust": 1631, "orders": 1690}, {"m": "2013-04", "rev": 1045860, "cust": 1564, "orders": 1612}, {"m": "2013-05", "rev": 1284456, "cust": 1719, "orders": 1792}, {"m": "2013-06", "rev": 1642948, "cust": 1948, "orders": 2007}, {"m": "2013-07", "rev": 1371595, "cust": 1796, "orders": 1875}, {"m": "2013-08", "rev": 1545910, "cust": 1898, "orders": 1964}, {"m": "2013-09", "rev": 1447324, "cust": 1832, "orders": 1884}, {"m": "2013-10", "rev": 1673261, "cust": 2073, "orders": 2131}, {"m": "2013-11", "rev": 1780688, "cust": 2036, "orders": 2087}, {"m": "2013-12", "rev": 1874128, "cust": 2133, "orders": 2192}, {"m": "2014-01", "rev": 45642, "cust": 834, "orders": 871}], "rfm": [{"seg": "At Risk", "cust": 1939, "rev": 6702422, "rec": 282, "freq": 2.02}, {"seg": "Potential Loyalists", "cust": 2355, "rev": 5739053, "rec": 73, "freq": 2.0}, {"seg": "Need Attention", "cust": 3378, "rev": 4387547, "rec": 168, "freq": 1.35}, {"seg": "Champions", "cust": 539, "rev": 3481981, "rec": 75, "freq": 3.56}, {"seg": "Lost", "cust": 2846, "rev": 2491033, "rec": 409, "freq": 1.0}, {"seg": "New Customers", "cust": 4147, "rev": 2246687, "rec": 71, "freq": 1.0}, {"seg": "Loyal Customers", "cust": 669, "rev": 1915606, "rec": 107, "freq": 3.87}, {"seg": "Cannot Lose Them", "cust": 171, "rev": 1226368, "rec": 247, "freq": 3.07}, {"seg": "Hibernating", "cust": 2438, "rev": 1160561, "rec": 246, "freq": 1.0}], "churn": [{"s": "Lapsed One-Timer", "cust": 6014, "sales": 3911633, "aov": 650.42}, {"s": "Active", "cust": 5868, "sales": 21423302, "aov": 1633.25}, {"s": "New - Watch", "cust": 5608, "sales": 2835607, "aov": 505.64}, {"s": "Cooling Down", "cust": 529, "sales": 911300, "aov": 747.74}, {"s": "At Risk", "cust": 463, "sales": 269416, "aov": 274.88}], "affinity": [{"a": "Touring Tire", "b": "Touring Tire Tube", "n": 808, "conf": 86.4, "lift": 16.06}, {"a": "HL Road Tire", "b": "Road Tire Tube", "n": 596, "conf": 69.5, "lift": 8.09}, {"a": "ML Road Tire", "b": "Road Tire Tube", "n": 606, "conf": 65.4, "lift": 7.62}, {"a": "Road-350-W Yellow- 44", "b": "ML Road Tire", "n": 52, "conf": 24.1, "lift": 7.19}, {"a": "Road Bottle Cage", "b": "Road-750 Black- 58", "n": 139, "conf": 8.1, "lift": 6.72}, {"a": "Road-750 Black- 48", "b": "LL Road Tire", "n": 92, "conf": 25.3, "lift": 6.71}, {"a": "Road-350-W Yellow- 48", "b": "ML Road Tire", "n": 52, "conf": 22.4, "lift": 6.69}, {"a": "Road-750 Black- 44", "b": "LL Road Tire", "n": 90, "conf": 25.0, "lift": 6.62}, {"a": "Road-350-W Yellow- 40", "b": "ML Road Tire", "n": 53, "conf": 21.5, "lift": 6.44}, {"a": "Road Bottle Cage", "b": "Road-750 Black- 52", "n": 151, "conf": 8.8, "lift": 6.32}], "pareto_products": [{"r": 1, "cum": 4.68}, {"r": 2, "cum": 9.32}, {"r": 3, "cum": 13.88}, {"r": 4, "cum": 18.31}, {"r": 5, "cum": 22.73}, {"r": 6, "cum": 27.01}, {"r": 7, "cum": 31.12}, {"r": 8, "cum": 35.22}, {"r": 9, "cum": 38.89}, {"r": 10, "cum": 42.49}, {"r": 11, "cum": 45.91}, {"r": 12, "cum": 48.41}, {"r": 13, "cum": 50.81}, {"r": 14, "cum": 53.16}, {"r": 15, "cum": 55.3}, {"r": 16, "cum": 57.42}, {"r": 17, "cum": 58.86}, {"r": 18, "cum": 60.29}, {"r": 19, "cum": 61.69}, {"r": 20, "cum": 63.04}, {"r": 21, "cum": 64.39}, {"r": 22, "cum": 65.73}, {"r": 23, "cum": 67.04}, {"r": 24, "cum": 68.32}, {"r": 25, "cum": 69.57}, {"r": 26, "cum": 70.8}, {"r": 27, "cum": 72.02}, {"r": 28, "cum": 73.22}, {"r": 29, "cum": 74.4}, {"r": 30, "cum": 75.55}, {"r": 31, "cum": 76.69}, {"r": 32, "cum": 77.79}, {"r": 33, "cum": 78.85}, {"r": 34, "cum": 79.85}, {"r": 35, "cum": 80.85}, {"r": 36, "cum": 81.81}, {"r": 37, "cum": 82.52}, {"r": 38, "cum": 83.21}, {"r": 39, "cum": 83.88}, {"r": 40, "cum": 84.55}, {"r": 41, "cum": 85.21}, {"r": 42, "cum": 85.87}, {"r": 43, "cum": 86.48}, {"r": 44, "cum": 87.05}, {"r": 45, "cum": 87.61}, {"r": 46, "cum": 88.13}, {"r": 47, "cum": 88.62}, {"r": 48, "cum": 89.05}, {"r": 49, "cum": 89.47}, {"r": 50, "cum": 89.87}, {"r": 51, "cum": 90.26}, {"r": 52, "cum": 90.62}, {"r": 53, "cum": 90.98}, {"r": 54, "cum": 91.33}, {"r": 55, "cum": 91.66}, {"r": 56, "cum": 92.0}, {"r": 57, "cum": 92.26}, {"r": 58, "cum": 92.51}, {"r": 59, "cum": 92.76}, {"r": 60, "cum": 92.99}, {"r": 61, "cum": 93.22}, {"r": 62, "cum": 93.42}, {"r": 63, "cum": 93.61}, {"r": 64, "cum": 93.8}, {"r": 65, "cum": 93.99}, {"r": 66, "cum": 94.19}, {"r": 67, "cum": 94.35}, {"r": 68, "cum": 94.52}, {"r": 69, "cum": 94.68}, {"r": 70, "cum": 94.84}, {"r": 71, "cum": 95.0}, {"r": 72, "cum": 95.16}, {"r": 73, "cum": 95.32}, {"r": 74, "cum": 95.46}, {"r": 75, "cum": 95.61}, {"r": 76, "cum": 95.75}, {"r": 77, "cum": 95.89}, {"r": 78, "cum": 96.03}, {"r": 79, "cum": 96.17}, {"r": 80, "cum": 96.3}, {"r": 81, "cum": 96.43}, {"r": 82, "cum": 96.56}, {"r": 83, "cum": 96.7}, {"r": 84, "cum": 96.82}, {"r": 85, "cum": 96.94}, {"r": 86, "cum": 97.06}, {"r": 87, "cum": 97.18}, {"r": 88, "cum": 97.29}, {"r": 89, "cum": 97.38}, {"r": 90, "cum": 97.49}, {"r": 91, "cum": 97.58}, {"r": 92, "cum": 97.67}, {"r": 93, "cum": 97.76}, {"r": 94, "cum": 97.85}, {"r": 95, "cum": 97.94}, {"r": 96, "cum": 98.03}, {"r": 97, "cum": 98.12}, {"r": 98, "cum": 98.2}, {"r": 99, "cum": 98.28}, {"r": 100, "cum": 98.36}, {"r": 101, "cum": 98.44}, {"r": 102, "cum": 98.52}, {"r": 103, "cum": 98.6}, {"r": 104, "cum": 98.67}, {"r": 105, "cum": 98.75}, {"r": 106, "cum": 98.81}, {"r": 107, "cum": 98.89}, {"r": 108, "cum": 98.96}, {"r": 109, "cum": 99.04}, {"r": 110, "cum": 99.11}, {"r": 111, "cum": 99.18}, {"r": 112, "cum": 99.25}, {"r": 113, "cum": 99.33}, {"r": 114, "cum": 99.4}, {"r": 115, "cum": 99.47}, {"r": 116, "cum": 99.54}, {"r": 117, "cum": 99.58}, {"r": 118, "cum": 99.64}, {"r": 119, "cum": 99.68}, {"r": 120, "cum": 99.72}, {"r": 121, "cum": 99.76}, {"r": 122, "cum": 99.8}, {"r": 123, "cum": 99.84}, {"r": 124, "cum": 99.88}, {"r": 125, "cum": 99.91}, {"r": 126, "cum": 99.94}, {"r": 127, "cum": 99.96}, {"r": 128, "cum": 99.98}, {"r": 129, "cum": 99.99}, {"r": 130, "cum": 100.0}], "pareto_customers": {"n80": 5155, "total": 18484}, "dq": [{"layer": "silver", "name": "crm_cust_info_pk_unique_not_null", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_cust_info_names_trimmed", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_cust_info_domains", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_prd_info_pk_unique_not_null", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_prd_info_cost_valid", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_prd_info_line_domain", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_prd_info_date_order", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_sales_date_order", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_sales_amount_consistent", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "crm_sales_order_date_present", "sev": "warn", "failed": 19, "status": "WARN"}, {"layer": "silver", "name": "crm_sales_row_reconciliation", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "erp_cust_az12_bdate_range", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "erp_cust_az12_gender_domain", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "erp_loc_a101_country_not_blank", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "silver", "name": "erp_px_cat_trimmed", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "gold", "name": "dim_customers_key_unique", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "gold", "name": "dim_customers_business_key_unique", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "gold", "name": "dim_products_key_unique", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "gold", "name": "fact_sales_orphan_customers", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "gold", "name": "fact_sales_orphan_products", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "gold", "name": "fact_sales_row_reconciliation", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "gold", "name": "fact_sales_revenue_reconciliation", "sev": "error", "failed": 0, "status": "PASS"}, {"layer": "gold", "name": "dim_products_category_present", "sev": "warn", "failed": 7, "status": "WARN"}, {"layer": "gold", "name": "dim_customers_country_known", "sev": "warn", "failed": 337, "status": "WARN"}], "years": {"all": {"revenue": 29356250, "orders": 27659, "customers": 18484, "units": 60423, "aov": 1061.36, "category": [{"k": "Bikes", "rev": 28316272}, {"k": "Accessories", "rev": 700262}, {"k": "Clothing", "rev": 339716}], "country": [{"k": "United States", "rev": 9162327}, {"k": "Australia", "rev": 9060172}, {"k": "United Kingdom", "rev": 3391376}, {"k": "Germany", "rev": 2894066}, {"k": "France", "rev": 2643751}, {"k": "Canada", "rev": 1977738}, {"k": "Unknown", "rev": 226820}]}, "2011": {"revenue": 7075088, "orders": 2216, "customers": 2216, "units": 2216, "aov": 3192.73, "category": [{"k": "Bikes", "rev": 7075088}], "country": [{"k": "Australia", "rev": 2563589}, {"k": "United States", "rev": 2450966}, {"k": "Canada", "rev": 571533}, {"k": "United Kingdom", "rev": 550558}, {"k": "Germany", "rev": 520468}, {"k": "France", "rev": 410818}, {"k": "Unknown", "rev": 7156}]}, "2012": {"revenue": 5842231, "orders": 3269, "customers": 3255, "units": 3397, "aov": 1787.16, "category": [{"k": "Bikes", "rev": 5839443}, {"k": "Accessories", "rev": 2146}, {"k": "Clothing", "rev": 642}], "country": [{"k": "Australia", "rev": 2128322}, {"k": "United States", "rev": 1434639}, {"k": "United Kingdom", "rev": 712680}, {"k": "France", "rev": 648050}, {"k": "Germany", "rev": 608634}, {"k": "Canada", "rev": 307592}, {"k": "Unknown", "rev": 2314}]}, "2013": {"revenue": 16344878, "orders": 21287, "customers": 17427, "units": 52807, "aov": 767.83, "category": [{"k": "Bikes", "rev": 15353707}, {"k": "Accessories", "rev": 667431}, {"k": "Clothing", "rev": 323740}], "country": [{"k": "United States", "rev": 5244944}, {"k": "Australia", "rev": 4338832}, {"k": "United Kingdom", "rev": 2121398}, {"k": "Germany", "rev": 1761691}, {"k": "France", "rev": 1575769}, {"k": "Canada", "rev": 1085577}, {"k": "Unknown", "rev": 216667}]}}};
+const C = [{"q": "2011 Q1", "size": 438, "w": [0.0, 0.0, 0.0, 11.6]}, {"q": "2011 Q2", "size": 561, "w": [0.0, 0.0, 0.0, 36.9]}, {"q": "2011 Q3", "size": 566, "w": [0.0, 0.0, 0.0, 66.3]}, {"q": "2011 Q4", "size": 651, "w": [0.0, 0.0, 0.0, 91.7]}, {"q": "2012 Q1", "size": 724, "w": [0.0, 0.0, 6.6, null]}, {"q": "2012 Q2", "size": 744, "w": [0.0, 0.1, 25.7, null]}, {"q": "2012 Q3", "size": 809, "w": [0.2, 14.2, 59.1, null]}, {"q": "2012 Q4", "size": 948, "w": [6.8, 11.2, 69.8, null]}, {"q": "2013 Q1", "size": 2576, "w": [10.5, 10.6, null, null]}, {"q": "2013 Q2", "size": 3383, "w": [8.4, 8.4, null, null]}, {"q": "2013 Q3", "size": 3153, "w": [7.1, null, null, null]}, {"q": "2013 Q4", "size": 3409, "w": [null, null, null, null]}, {"q": "2014 Q1", "size": 506, "w": [null, null, null, null]}];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => Number(n).toLocaleString('en-US');
-const money = n => n >= 1e6 ? '$' + (n/1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + (n/1e3).toFixed(0) + 'k' : '$' + fmt(Math.round(n));
-const pct = (a, b) => (100 * a / b);
+const money = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + (n / 1e3).toFixed(0) + 'k' : '$' + fmt(Math.round(n));
+const pct = (a, b) => 100 * a / b;
+const tiles = (el, list) => $(el).innerHTML = list.map(([l, v, d]) => `<div class="card kpi"><div class="lab">${esc(l)}</div><div class="v">${esc(v)}</div><div class="d">${d}</div></div>`).join('');
+const rows = (el, items, label, value, cls = '') => {
+  const max = Math.max(...items.map(i => i._v));
+  $(el).innerHTML = items.map(it => `<div class="row" title="${esc(label(it))}: ${esc(value(it))}"><span>${esc(label(it))}</span><div class="track"><div class="bar ${cls}" style="width:${(100 * it._v / max).toFixed(1)}%"></div></div><span class="val">${esc(value(it))}</span></div>`).join('');
+};
+const YEARS = ['all', '2011', '2012', '2013'];
+let year = 'all';
 
-const k = D.kpi;
-const kpis = [
-  [money(k.revenue), 'Revenue'],
-  [fmt(k.orders), 'Orders'],
-  [fmt(k.customers), 'Customers'],
-  ['$' + fmt(Math.round(k.revenue / k.orders)), 'Average order value'],
-  [pct(D.repeat.returned, D.repeat.customers).toFixed(1) + '%', 'Customers who came back']
-];
-$('kpis').innerHTML = kpis.map(([v, l]) => `<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+// ---------- Overview (responds to the year filter) ----------
+const delta = (key) => {
+  if (year === '2011') return 'First full year';
+  const y = year === 'all' ? '2013' : year;
+  const cur = D.years[y][key], prev = D.years[String(y - 1)][key], ch = pct(cur - prev, prev);
+  return `<span class="${ch >= 0 ? 'up' : 'dn'}">${ch >= 0 ? '▲' : '▼'} ${Math.abs(ch).toFixed(0)}%</span> ${year === 'all' ? 'in 2013 vs 2012' : 'vs ' + (y - 1)}`;
+};
+const renderOverview = () => {
+  const y = D.years[year], scope = year === 'all' ? 'All time' : year;
+  tiles('kpis', [['Revenue', money(y.revenue), delta('revenue')], ['Orders', fmt(y.orders), delta('orders')], ['Customers', fmt(y.customers), delta('customers')],
+    ['Average order value', '$' + fmt(Math.round(y.aov)), delta('aov')], ['Units sold', fmt(y.units), delta('units')]]);
+  const ct = y.category.reduce((s, c) => s + c.rev, 0);
+  y.category.forEach(c => c._v = c.rev); y.country.forEach(c => c._v = c.rev);
+  rows('cat', y.category, c => c.k, c => money(c.rev) + ' · ' + pct(c.rev, ct).toFixed(1) + '%');
+  rows('country', y.country, c => c.k, c => money(c.rev));
+  $('catSub').textContent = $('ctySub').textContent = scope;
+  $('trendSub').textContent = (year === 'all' ? 'Jan 2011 – Dec 2013' : year + ' highlighted') + ' · partial first and last months left out · hover for details';
+  drawTrend();
+};
 
-const rows = (el, items, max, label, value, cls = '') =>
-  $(el).innerHTML = items.map(it => `<div class="row" title="${esc(label(it))}: ${esc(value(it))}"><span class="lab">${esc(label(it))}</span><div class="track"><div class="bar ${cls}" style="width:${(100 * it._v / max).toFixed(1)}%"></div></div><span class="val">${esc(value(it))}</span></div>`).join('');
-
-const catTot = D.category.reduce((s, c) => s + c.rev, 0);
-D.category.forEach(c => c._v = c.rev);
-rows('cat', D.category, D.category[0].rev, c => c.k, c => money(c.rev) + ' · ' + pct(c.rev, catTot).toFixed(1) + '%');
-D.country.forEach(c => c._v = c.rev);
-rows('country', D.country, D.country[0].rev, c => c.k === 'n/a' ? 'Unknown' : c.k, c => money(c.rev));
-
-// Revenue trend
-const fig = $('trend'), tip = $('tip');
-const svgNS = 'http://www.w3.org/2000/svg';
-const svg = document.createElementNS(svgNS, 'svg');
-fig.prepend(svg);
-const M = D.monthly.slice(1, -1); // drop partial first (Dec 2010) and last (Jan 2014) months
+const fig = $('trend'), tip = $('tip'), svgNS = 'http://www.w3.org/2000/svg';
+const svg = document.createElementNS(svgNS, 'svg'); fig.prepend(svg);
+const M = D.monthly.slice(1, -1);
 const drawTrend = () => {
-  const W = fig.clientWidth, H = fig.clientHeight, L = 52, R = 12, T = 16, B = 30;
+  const W = fig.clientWidth, H = fig.clientHeight, L = 48, R = 10, T = 14, B = 26;
+  if (!W) return;
   const max = Math.ceil(Math.max(...M.map(m => m.rev)) / 5e5) * 5e5;
   const x = i => L + i * (W - L - R) / (M.length - 1), y = v => T + (H - T - B) * (1 - v / max);
-  const pts = M.map((m, i) => `${x(i).toFixed(1)},${y(m.rev).toFixed(1)}`);
+  const inY = m => year === 'all' || m.m.startsWith(year);
   let g = '';
-  for (let v = 0; v <= max; v += 5e5) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v ? '$' + (v / 1e6).toFixed(1) + 'M' : '0'}</text>`;
-  M.forEach((m, i) => { if (m.m.endsWith('-01')) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : 'middle'}">${m.m.slice(0, 4)}</text><line x1="${x(i)}" x2="${x(i)}" y1="${H - B}" y2="${H - B + 5}" stroke="var(--mute)"/>`; });
-  const area = `M${x(0)},${y(0)} L${pts.join(' L')} L${x(M.length - 1)},${y(0)} Z`;
-  const peak = M.reduce((a, b) => b.rev > a.rev ? b : a), pi = M.indexOf(peak);
-  svg.innerHTML = `${g}<path d="${area}" fill="var(--acc)" opacity=".12"/><polyline points="${pts.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2"/>
-    <circle cx="${x(pi)}" cy="${y(peak.rev)}" r="4" fill="var(--acc)"/><text x="${x(pi) - 8}" y="${y(peak.rev) - 2}" text-anchor="end" style="fill:var(--ink)">Peak ${money(peak.rev)} (${peak.m})</text>
-    <line id="xh" y1="${T}" y2="${H - B}" stroke="var(--mute)" stroke-dasharray="3 3" opacity="0"/><circle id="dot" r="5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2" opacity="0"/>
-    <line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)"/>`;
+  if (year !== 'all') {
+    const idx = M.map((m, i) => inY(m) ? i : -1).filter(i => i >= 0), a = x(idx[0]) - 6, b = x(idx[idx.length - 1]) + 6;
+    g += `<rect x="${a}" y="${T}" width="${b - a}" height="${H - T - B}" fill="var(--acc)" opacity=".07" rx="4"/>`;
+  }
+  for (let v = 0; v <= max; v += 5e5) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v ? '$' + (v / 1e6).toFixed(1) + 'M' : '0'}</text>`;
+  M.forEach((m, i) => { if (m.m.endsWith('-01')) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : 'middle'}">${m.m.slice(0, 4)}</text>`; });
+  const pts = M.map((m, i) => [x(i), y(m.rev)]);
+  const sel = pts.filter((p, i) => inY(M[i]));
+  const area = `M${sel[0][0]},${y(0)} L${sel.map(p => p.join(',')).join(' L')} L${sel[sel.length - 1][0]},${y(0)} Z`;
+  const scope = M.filter(inY), peak = scope.reduce((a, b) => b.rev > a.rev ? b : a), pi = M.indexOf(peak);
+  const right = x(pi) > W * 0.6;
+  svg.innerHTML = `${g}<path d="${area}" fill="var(--acc)" opacity=".12"/>
+    <polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="var(--acc2)" stroke-width="2"/>
+    <polyline points="${sel.map(p => p.join(',')).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2"/>
+    <circle cx="${x(pi)}" cy="${y(peak.rev)}" r="4" fill="var(--acc)"/>
+    <text x="${x(pi) + (right ? -8 : 8)}" y="${y(peak.rev) - 6}" text-anchor="${right ? 'end' : 'start'}" style="fill:var(--ink);font-weight:500">Peak ${money(peak.rev)}</text>
+    <line id="xh" y1="${T}" y2="${H - B}" stroke="var(--mute)" stroke-dasharray="3 3" opacity="0"/><circle id="dot" r="5" fill="var(--acc)" stroke="var(--card)" stroke-width="2" opacity="0"/>
+    <line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mute)"/>`;
   svg.onpointermove = e => {
     const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(M.length - 1, Math.round((e.clientX - r.left - L) / ((W - L - R) / (M.length - 1))))), m = M[i];
     const xh = svg.querySelector('#xh'), dot = svg.querySelector('#dot');
     xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('opacity', 1);
     dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(m.rev)); dot.setAttribute('opacity', 1);
-    tip.textContent = `${m.m}: ${money(m.rev)} · ${fmt(m.cust)} customers · ${fmt(m.orders)} orders`;
-    tip.style.left = Math.max(120, Math.min(W - 120, x(i))) + 'px'; tip.style.top = y(m.rev) + 'px'; tip.style.opacity = 1;
+    tip.textContent = `${m.m} · ${money(m.rev)} · ${fmt(m.cust)} customers · ${fmt(m.orders)} orders`;
+    tip.style.left = Math.max(140, Math.min(W - 140, x(i))) + 'px'; tip.style.top = y(m.rev) + 'px'; tip.style.opacity = 1;
   };
   svg.onpointerleave = () => { tip.style.opacity = 0; svg.querySelectorAll('#xh,#dot').forEach(n => n.setAttribute('opacity', 0)); };
 };
 const roTrend = new ResizeObserver(drawTrend); roTrend.observe(fig);
 
-// RFM table with paired bars
-const cTot = D.rfm.reduce((s, r) => s + r.cust, 0), rTot = D.rfm.reduce((s, r) => s + r.rev, 0);
-$('rfm').innerHTML = `<thead><tr><th>Segment</th><th style="width:50%">Customers vs revenue</th><th class="n">Customers</th><th class="n">Revenue</th></tr></thead><tbody>` +
-  D.rfm.map(r => { const pc = pct(r.cust, cTot), pr = pct(r.rev, rTot); return `<tr><td>${esc(r.seg)}</td><td><div class="track" style="height:9px;margin-bottom:3px"><div class="bar alt" style="width:${(pc * 4).toFixed(1)}%"></div></div><div class="track" style="height:9px"><div class="bar" style="width:${(pr * 4).toFixed(1)}%"></div></div></td><td class="n">${fmt(r.cust)} · ${pc.toFixed(1)}%</td><td class="n">${money(r.rev)} · ${pr.toFixed(1)}%</td></tr>`; }).join('') + '</tbody>';
+$('years').innerHTML = YEARS.map(y => `<button type="button" data-y="${y}" aria-pressed="${y === year}">${y === 'all' ? 'All' : y}</button>`).join('');
+$('years').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  year = b.dataset.y;
+  $('years').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderOverview();
+};
 
-// Cohort heat table (single-hue sequential)
-const heat = v => v == null ? '' : `background:color-mix(in srgb,var(--acc) ${Math.min(100, Math.round(v * 0.9))}%,var(--bg));color:${v > 55 ? 'var(--bg)' : 'var(--ink)'}`;
-$('cohort').innerHTML = `<thead><tr><th>Cohort</th><th class="n">Size</th><th class="n">Mo 1–3</th><th class="n">Mo 4–6</th><th class="n">Mo 7–12</th><th class="n">Mo 13–24</th></tr></thead><tbody>` +
+// ---------- Static, all-time panels ----------
+const rfmC = D.rfm.reduce((s, r) => s + r.cust, 0), rfmR = D.rfm.reduce((s, r) => s + r.rev, 0);
+const risk = D.rfm.find(r => r.seg === 'At Risk'), pc = D.pareto_customers;
+const P = D.pareto_products, top80 = P.find(p => p.cum >= 80), aff0 = D.affinity[0];
+const pass = D.dq.filter(d => d.status === 'PASS').length, warn = D.dq.filter(d => d.status === 'WARN').length, fail = D.dq.filter(d => d.status === 'FAIL').length;
+const churnRisk = D.churn.find(c => c.s === 'At Risk'), churnTot = D.churn.reduce((s, c) => s + c.cust, 0);
+
+$('insights').innerHTML = [
+  [pct(risk.rev, rfmR).toFixed(0) + '%', `of revenue comes from ‘At Risk’ customers, only ${pct(risk.cust, rfmC).toFixed(0)}% of the customer base.`, 'customers'],
+  [pct(pc.n80, pc.total).toFixed(0) + '%', 'of customers generate 80% of revenue.', 'customers'],
+  [Number(aff0.lift).toFixed(0) + '×', `more often than chance: ${aff0.a} and ${aff0.b} bought together.`, 'products'],
+  [pass + '/' + D.dq.length, `automated quality checks pass; ${warn} warnings flag known gaps in the source data.`, 'quality']
+].map(([n, t, tab]) => `<li><b>${esc(n)}</b><span>${esc(t)} <a href="#${tab}">View →</a></span></li>`).join('');
+
+tiles('kpisC', [
+  ['Repeat customers', pct(D.repeat.returned, D.repeat.customers).toFixed(1) + '%', `${fmt(D.repeat.returned)} bought in more than one month`],
+  ['Revenue from At Risk segment', pct(risk.rev, rfmR).toFixed(1) + '%', `${fmt(risk.cust)} customers`],
+  ['Customers making 80% of revenue', pct(pc.n80, pc.total).toFixed(1) + '%', `${fmt(pc.n80)} of ${fmt(pc.total)}`],
+  ['Overdue vs own rhythm', pct(churnRisk.cust, churnTot).toFixed(1) + '%', `${fmt(churnRisk.cust)} customers at risk`]]);
+
+$('rfm').innerHTML = `<thead><tr><th>Segment</th><th style="width:50%">Customers vs revenue</th><th class="n">Customers</th><th class="n">Revenue</th></tr></thead><tbody>` +
+  D.rfm.map(r => { const a = pct(r.cust, rfmC), b = pct(r.rev, rfmR); return `<tr title="${esc(r.seg)}: ${a.toFixed(1)}% of customers, ${b.toFixed(1)}% of revenue"><td style="white-space:nowrap">${esc(r.seg)}</td><td><div class="track" style="height:8px;margin-bottom:3px"><div class="bar alt" style="width:${(a * 4).toFixed(1)}%"></div></div><div class="track" style="height:8px"><div class="bar" style="width:${(b * 4).toFixed(1)}%"></div></div></td><td class="n">${fmt(r.cust)}<span class="pc">${a.toFixed(1)}%</span></td><td class="n">${money(r.rev)}<span class="pc">${b.toFixed(1)}%</span></td></tr>`; }).join('') + '</tbody>';
+
+const heat = v => v == null ? '' : `background:color-mix(in srgb,var(--acc) ${Math.min(100, Math.round(v * 0.9))}%,var(--card));color:${v > 55 ? 'var(--card)' : 'var(--ink)'}`;
+$('cohort').innerHTML = `<thead><tr><th>Cohort</th><th class="n">New</th><th class="n">Mo 1–3</th><th class="n">Mo 4–6</th><th class="n">Mo 7–12</th><th class="n">Mo 13–24</th></tr></thead><tbody>` +
   C.map(c => `<tr><td style="white-space:nowrap">${esc(c.q)}</td><td class="n">${fmt(c.size)}</td>${c.w.map(v => `<td class="c" style="${heat(v)}">${v == null ? '' : Number(v).toFixed(1) + '%'}</td>`).join('')}</tr>`).join('') + '</tbody>';
 
-// Affinity
-D.affinity.forEach(a => a._v = Number(a.lift));
-rows('aff', D.affinity, Math.max(...D.affinity.map(a => a._v)), a => a.a + ' + ' + a.b, a => Number(a.lift).toFixed(1) + '× · ' + fmt(a.n));
+D.churn.forEach(c => c._v = c.cust);
+rows('churn', D.churn, c => c.s, c => fmt(c.cust) + ' · ' + pct(c.cust, churnTot).toFixed(1) + '%');
 
-// Pareto curve
+tiles('kpisP', [
+  ['Products sold', fmt(P.length), 'with at least one order'],
+  ['Products making 80% of revenue', fmt(top80.r), pct(top80.r, P.length).toFixed(0) + '% of products sold'],
+  ['Strongest product pair', Number(aff0.lift).toFixed(1) + '× lift', `${fmt(aff0.n)} orders together`]]);
+
 const pf = $('pareto'), psvg = document.createElementNS(svgNS, 'svg'); pf.append(psvg);
-const P = D.pareto_products;
 const drawPareto = () => {
-  const W = pf.clientWidth, H = pf.clientHeight, L = 40, R = 14, T = 12, B = 30;
+  const W = pf.clientWidth, H = pf.clientHeight, L = 40, R = 12, T = 12, B = 26;
+  if (!W) return;
   const x = r => L + (r - 1) / (P.length - 1) * (W - L - R), y = v => T + (H - T - B) * (1 - v / 100);
-  const a = P.find(p => p.cum >= 80);
   let g = '';
-  for (let v = 0; v <= 100; v += 20) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
-  [1, 35, 72, P.length].forEach(r => g += `<text x="${x(r)}" y="${H - 8}" text-anchor="middle">${r}</text>`);
-  psvg.innerHTML = `${g}<polyline points="${P.map(p => x(p.r) + ',' + y(p.cum)).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2"/>
-   <line x1="${x(a.r)}" x2="${x(a.r)}" y1="${y(0)}" y2="${y(a.cum)}" stroke="var(--mute)" stroke-dasharray="3 3"/><circle cx="${x(a.r)}" cy="${y(a.cum)}" r="5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>
-   <text x="${x(a.r) + 10}" y="${y(a.cum) + 18}" style="fill:var(--ink)">Top ${a.r} products → ${a.cum.toFixed(0)}%</text>
-   <line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)"/>`;
+  for (let v = 0; v <= 100; v += 20) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
+  [1, top80.r, P.length].forEach(r => g += `<text x="${x(r)}" y="${H - 6}" text-anchor="middle">${r}</text>`);
+  psvg.innerHTML = `${g}<path d="M${x(1)},${y(0)} L${P.map(p => x(p.r) + ',' + y(p.cum)).join(' L')} L${x(P.length)},${y(0)} Z" fill="var(--acc)" opacity=".1"/>
+   <polyline points="${P.map(p => x(p.r) + ',' + y(p.cum)).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2"/>
+   <line x1="${x(top80.r)}" x2="${x(top80.r)}" y1="${y(0)}" y2="${y(top80.cum)}" stroke="var(--mute)" stroke-dasharray="3 3"/>
+   <circle cx="${x(top80.r)}" cy="${y(top80.cum)}" r="5" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>
+   <text x="${x(top80.r) + 10}" y="${y(top80.cum) + 18}" style="fill:var(--ink);font-weight:500">Top ${top80.r} products → ${top80.cum.toFixed(0)}% of revenue</text>
+   <line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mute)"/>`;
 };
 const roPareto = new ResizeObserver(drawPareto); roPareto.observe(pf);
 
-const pc = D.pareto_customers;
-$('paretoCust').textContent = pct(pc.n80, pc.total).toFixed(0) + '%';
-$('paretoCustTxt').textContent = `of customers (${fmt(pc.n80)} of ${fmt(pc.total)}) generate 80% of revenue.`;
+D.affinity.forEach(a => a._v = Number(a.lift));
+rows('aff', D.affinity, a => a.a + ' + ' + a.b, a => Number(a.lift).toFixed(1) + '×');
 
-D.churn.forEach(c => c._v = c.cust);
-rows('churn', D.churn, Math.max(...D.churn.map(c => c.cust)), c => c.s, c => fmt(c.cust) + ' · avg order ' + money(c.aov));
-
-// Data quality
-const pass = D.dq.filter(d => d.status === 'PASS').length, warn = D.dq.filter(d => d.status === 'WARN').length, fail = D.dq.filter(d => d.status === 'FAIL').length;
-$('dqTitle').textContent = fail ? `Quality gate failed: ${fail} checks` : `Quality gate passed: ${pass} checks clean, ${warn} known source gaps`;
+tiles('kpisQ', [
+  ['Checks passed', String(pass), `<span class="ok">✓</span> of ${D.dq.length} checks`],
+  ['Warnings', String(warn), '<span class="wa">!</span> known source-data gaps'],
+  ['Failures', String(fail), fail ? '<span class="fa">✕</span> pipeline blocked' : '<span class="ok">✓</span> pipeline not blocked'],
+  ['Layers covered', 'Silver + Gold', 'keys, domains, dates, reconciliation']]);
 const pill = s => `<span class="pill ${s === 'PASS' ? 'ok' : s === 'WARN' ? 'wa' : 'fa'}">${s === 'PASS' ? '✓ Pass' : s === 'WARN' ? '! Warn' : '✕ Fail'}</span>`;
-const dqRow = d => `<tr><td>${esc(d.layer)}</td><td style="overflow-wrap:anywhere">${esc(d.name.replace(/_/g, ' '))}</td><td class="n">${fmt(d.failed)}</td><td>${pill(d.status)}</td></tr>`;
-const head = '<thead><tr><th>Layer</th><th>Check</th><th class="n">Rows</th><th>Status</th></tr></thead>';
-const flagged = D.dq.filter(d => d.status !== 'PASS'), clean = D.dq.filter(d => d.status === 'PASS');
-$('dq').innerHTML = head + '<tbody>' + flagged.map(dqRow).join('') + `<tr><td colspan="4"><details><summary>Show the ${clean.length} passing checks</summary><table>${clean.map(dqRow).join('')}</table></details></td></tr></tbody>`;
+const order = { FAIL: 0, WARN: 1, PASS: 2 };
+$('dq').innerHTML = '<thead><tr><th>Status</th><th>Layer</th><th>Check</th><th>Severity</th><th class="n">Rows flagged</th></tr></thead><tbody>' +
+  [...D.dq].sort((a, b) => order[a.status] - order[b.status]).map(d => `<tr><td>${pill(d.status)}</td><td>${esc(d.layer)}</td><td style="overflow-wrap:anywhere">${esc(d.name.replace(/_/g, ' '))}</td><td>${esc(d.sev)}</td><td class="n">${fmt(d.failed)}</td></tr>`).join('') + '</tbody>';
+
+// ---------- Tabs (hash routing) ----------
+const VIEWS = ['overview', 'customers', 'products', 'quality'];
+const route = () => {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
+  VIEWS.forEach(n => $('v-' + n).hidden = n !== v);
+  document.querySelectorAll('#tabs a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('filter').hidden = v !== 'overview';
+  drawTrend(); drawPareto();
+};
+addEventListener('hashchange', route);
+renderOverview(); route();
 }
 </script>
 </body>
